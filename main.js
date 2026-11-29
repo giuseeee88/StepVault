@@ -2,10 +2,16 @@
   var STORAGE_KEY = 'stepvault_site_lang';
   var THEME_KEY = 'stepvault_site_theme';
 
-  // Direct extension store/download links (fill in once published):
+  // Official published extension store links:
   var STORE_URLS = {
-    chrome: '',
-    firefox: '',
+    chrome: {
+      en: 'https://chromewebstore.google.com/detail/stepvault-guide-e-sop-loc/kkfphbohicmjnggkepmnbkbpdagelohk?hl=en',
+      it: 'https://chromewebstore.google.com/detail/stepvault-guide-e-sop-loc/kkfphbohicmjnggkepmnbkbpdagelohk?hl=it&utm_source=ext_sidebar',
+    },
+    firefox: {
+      en: 'https://addons.mozilla.org/en-US/firefox/addon/stepvault-local-sop-recorder/',
+      it: 'https://addons.mozilla.org/it/firefox/addon/stepvault-local-sop-recorder/',
+    },
   };
 
   var TRANSLATIONS = {
@@ -44,7 +50,7 @@
       dl_sub:
         'Free forever to record & redact locally. Choose your browser below — zero accounts, zero cloud uploads.',
       dl_chrome_btn: 'Download for Chrome & Edge',
-      dl_chrome_sub: 'Chrome, Edge, Brave • Manifest V3',
+      dl_chrome_sub: 'Chrome, Edge, Brave • Chrome Web Store',
       dl_firefox_btn: 'Download for Firefox',
       dl_firefox_sub: 'Mozilla Firefox Add-on',
       dl_pending_notice:
@@ -301,9 +307,9 @@
       dl_sub:
         'Gratuita per sempre per registrare e oscurare in locale. Scegli il tuo browser qui sotto — zero account, zero caricamenti cloud.',
       dl_chrome_btn: 'Scarica per Chrome ed Edge',
-      dl_chrome_sub: 'Chrome, Edge, Brave • Manifest V3',
+      dl_chrome_sub: 'Chrome, Edge, Brave • Chrome Web Store',
       dl_firefox_btn: 'Scarica per Firefox',
-      dl_firefox_sub: 'Componente aggiuntivo Mozilla Firefox',
+      dl_firefox_sub: 'Mozilla Firefox Add-ons',
       dl_pending_notice:
         'StepVault è attualmente in fase di pubblicazione sugli store ufficiali: il link per il download diretto sarà attivo a breve.',
 
@@ -655,6 +661,7 @@
       }
     }
     updateThemeButtonsUi();
+    syncDownloadLinkUrls();
   }
 
   function initMobileMenu() {
@@ -662,7 +669,13 @@
     var drawer = document.getElementById('mobile-nav');
     if (!toggle || !drawer) return;
 
-    toggle.addEventListener('click', function () {
+    function closeMenu() {
+      drawer.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    toggle.addEventListener('click', function (e) {
+      e.stopPropagation();
       var isOpen = drawer.classList.toggle('open');
       toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     });
@@ -670,40 +683,82 @@
     var links = drawer.querySelectorAll('a');
     for (var i = 0; i < links.length; i++) {
       links[i].addEventListener('click', function () {
-        drawer.classList.remove('open');
-        toggle.setAttribute('aria-expanded', 'false');
+        closeMenu();
       });
+    }
+
+    document.addEventListener('click', function (e) {
+      if (!drawer.classList.contains('open')) return;
+      var target = e.target;
+      if (target && target instanceof Node && !drawer.contains(target) && !toggle.contains(target)) {
+        closeMenu();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 1100 && drawer.classList.contains('open')) {
+        closeMenu();
+      }
+    });
+  }
+
+  function resolveStoreUrl(browserKey) {
+    if (!browserKey || !STORE_URLS[browserKey]) return '';
+    var entry = STORE_URLS[browserKey];
+    if (typeof entry === 'string') return entry.trim();
+    var localized = entry[currentLang] || entry.en || entry.it || '';
+    return typeof localized === 'string' ? localized.trim() : '';
+  }
+
+  function syncDownloadLinkUrls() {
+    var links = document.querySelectorAll('[data-store-link]');
+    var pendingNotice = document.getElementById('download-pending-msg');
+    var anyActive = false;
+
+    for (var i = 0; i < links.length; i++) {
+      var anchor = links[i];
+      var browserKey = anchor.getAttribute('data-store-link');
+      var targetUrl = resolveStoreUrl(browserKey);
+      if (targetUrl) {
+        anchor.setAttribute('href', targetUrl);
+        anchor.setAttribute('target', '_blank');
+        anchor.setAttribute('rel', 'noopener noreferrer');
+        anyActive = true;
+      }
+    }
+
+    if (anyActive && pendingNotice) {
+      pendingNotice.hidden = true;
     }
   }
 
   function initDownloadLinks() {
+    syncDownloadLinkUrls();
     var links = document.querySelectorAll('[data-store-link]');
     var pendingNotice = document.getElementById('download-pending-msg');
 
     for (var i = 0; i < links.length; i++) {
       (function (anchor) {
         var browserKey = anchor.getAttribute('data-store-link');
-        var targetUrl = browserKey && STORE_URLS[browserKey] ? STORE_URLS[browserKey].trim() : '';
-
-        if (targetUrl) {
-          anchor.setAttribute('href', targetUrl);
-          anchor.setAttribute('target', '_blank');
-          anchor.setAttribute('rel', 'noopener noreferrer');
-        } else {
-          anchor.addEventListener('click', function (e) {
-            var liveUrl = browserKey && STORE_URLS[browserKey] ? STORE_URLS[browserKey].trim() : '';
-            if (liveUrl) {
-              anchor.setAttribute('href', liveUrl);
-              anchor.setAttribute('target', '_blank');
-              anchor.setAttribute('rel', 'noopener noreferrer');
-              return;
-            }
-            e.preventDefault();
-            if (pendingNotice) {
-              pendingNotice.hidden = false;
-            }
-          });
-        }
+        anchor.addEventListener('click', function (e) {
+          var liveUrl = resolveStoreUrl(browserKey);
+          if (liveUrl) {
+            anchor.setAttribute('href', liveUrl);
+            anchor.setAttribute('target', '_blank');
+            anchor.setAttribute('rel', 'noopener noreferrer');
+            return;
+          }
+          e.preventDefault();
+          if (pendingNotice) {
+            pendingNotice.hidden = false;
+          }
+        });
       })(links[i]);
     }
   }
