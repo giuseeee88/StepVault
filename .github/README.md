@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="./assets/logo.svg" alt="StepVault logo" width="72" height="72" />
+  <img src="../assets/logo.svg" alt="StepVault logo" width="72" height="72" />
   <h1>StepVault — Local SOP &amp; Step-by-Step Guide Recorder</h1>
   <p>
     <strong>100% local browser extension for Chrome, Edge, Brave &amp; Firefox.</strong><br />
@@ -60,5 +60,5 @@ StepVault/
 ## Links & Legal
 
 - **Website:** [https://giuseeee88.github.io/StepVault/](https://giuseeee88.github.io/StepVault/)
-- **Privacy Policy (GDPR):** [privacy.html](./privacy.html) ([online](https://giuseeee88.github.io/StepVault/privacy.html))
-- **Terms & Refund Policy:** [terms.html](./terms.html) ([online](https://giuseeee88.github.io/StepVault/terms.html))
+- **Privacy Policy (GDPR):** [privacy.html](../privacy.html) ([online](https://giuseeee88.github.io/StepVault/privacy.html))
+- **Terms & Refund Policy:** [terms.html](../terms.html) ([online](https://giuseeee88.github.io/StepVault/terms.html))
